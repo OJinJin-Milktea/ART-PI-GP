@@ -3,6 +3,39 @@ menu "Hardware Drivers Config"
         bool 
         default y
         
+menu "My Project Drivers"
+
+    menuconfig BSP_USING_DS18B20
+            bool "Enable DS18B20"
+            
+            default n
+            if BSP_USING_DS18B20
+                
+                config BSP_DS18B20_DATA_PIN
+                    int "DS18B20 data GPIO pin number (RTT pin number)"
+                    range 0 175
+                    default 6
+
+                config BSP_USING_DS18B20_DEBUG
+                    bool "Enable debug output for DS18B20"
+                    default n
+
+            endif
+    
+    menuconfig BSP_USING_TSW30
+            bool "Enable TSW30 Turbidity Sensor"
+            select BSP_USING_ADC
+            select BSP_USING_ADC1
+            default n
+            if BSP_USING_TSW30
+
+                config BSP_USING_TSW30_DEBUG
+                    bool "Enable debug output for TSW30"
+                    default n
+
+            endif
+
+endmenu
 
 menu "Onboard Peripheral Drivers"
 
@@ -73,6 +106,19 @@ menu "On-chip Peripheral Drivers"
         bool "Enable GPIO"
         select RT_USING_PIN
         default y
+    
+    menuconfig BSP_USING_ADC
+        bool "Enable ADC"
+        default n
+        select RT_USING_ADC
+        if BSP_USING_ADC
+            config BSP_USING_ADC1
+                bool "Enable ADC1"
+                default n
+            config BSP_USING_ADC3
+                bool "Enable ADC3"
+                default n
+        endif
 
     menuconfig BSP_USING_UART
         bool "Enable UART"
