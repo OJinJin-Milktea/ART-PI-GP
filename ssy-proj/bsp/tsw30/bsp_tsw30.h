@@ -8,7 +8,7 @@
 #include <drivers/adc.h>
 
 /* ==================== 硬件配置 (硬编码，固定接线) ==================== */
-#define TSW30_ADC_DEV_NAME    "adc1"    /* 固定使用 ADC1 */
+#define TSW30_ADC_DEV_NAME    "adc3"    /* 固定使用 ADC1 */
 #define TSW30_ADC_CHANNEL     0         /* 固定使用通道 0 (INP0) */
 
 /* 用户自定义控制命令 (用于标定)

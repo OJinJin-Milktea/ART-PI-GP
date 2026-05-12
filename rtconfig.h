@@ -447,6 +447,10 @@
 /* My Project Drivers */
 
 #define BSP_USING_TSW30
+#define BSP_USING_TSW30_DEBUG
+#define BSP_USING_PH_SENSOR
+#define BSP_USING_PH_SENSOR_DEBUG
+#define BSP_USING_PH_TEMP
 /* end of My Project Drivers */
 
 /* Onboard Peripheral Drivers */
@@ -461,6 +465,7 @@
 #define BSP_USING_GPIO
 #define BSP_USING_ADC
 #define BSP_USING_ADC1
+#define BSP_USING_ADC3
 #define BSP_USING_UART
 #define BSP_USING_UART4
 #define BSP_UART4_RX_BUFSIZE 256

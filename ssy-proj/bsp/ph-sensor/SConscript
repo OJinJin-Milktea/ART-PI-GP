@@ -8,10 +8,11 @@ path = [cwd]
 src  = Glob('*.c')  
 
 group = DefineGroup(
-    'smallmem',
+    'ph-sensor',
     src,
-    depend=['BSP_USING_MY_MEMTEST'],  
+    depend=['BSP_USING_PH_SENSOR'],  
     CPPPATH=path
+    
 )
 
 

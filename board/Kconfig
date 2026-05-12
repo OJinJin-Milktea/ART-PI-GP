@@ -35,9 +35,35 @@ menu "My Project Drivers"
 
             endif
 
+    menuconfig BSP_USING_PH_SENSOR
+            bool "Enable PH Sensor"
+            select BSP_USING_ADC
+            select BSP_USING_ADC3
+            default n
+            if BSP_USING_PH_SENSOR
+
+                config BSP_USING_PH_SENSOR_DEBUG
+                    bool "Enable debug output for PH_SENSOR"
+                    default n
+                config BSP_USING_PH_TEMP
+                    bool "Enable PH_TEMP"
+                    default n
+
+            endif
+
 endmenu
 
 menu "Onboard Peripheral Drivers"
+
+    menuconfig BSP_USING_LVGL
+        bool "Enable LVGL"
+        select BSP_USING_LCD
+        default n
+        if BSP_USING_LVGL
+            config BSP_USING_LCD_RGB
+                bool "Enable LVGL for LCD_RGB565"
+                default n
+        endif
 
     config BSP_USING_USB_TO_USART
         bool "Enable Debuger USART (uart4)"

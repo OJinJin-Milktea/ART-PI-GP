@@ -29,8 +29,8 @@ struct tsw30_device
 static rt_sensor_float_t _read_adc_voltage(struct tsw30_device *dev)
 {
     rt_uint32_t adc_raw = rt_adc_read(dev->adc_dev, dev->adc_ch);
-    /* 12位 ADC, 3.3V 参考电压 */
-    return (rt_sensor_float_t)adc_raw * 3.3f / 4095.0f;
+    /* 16位 ADC, 3.3V 参考电压 */
+    return (rt_sensor_float_t)adc_raw * 3.3f / 65535.0f;
 }
 
 static rt_sensor_float_t _voltage_to_ntu(struct tsw30_device *dev, rt_sensor_float_t volt)
