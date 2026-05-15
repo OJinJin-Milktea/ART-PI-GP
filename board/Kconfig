@@ -50,6 +50,18 @@ menu "My Project Drivers"
                     default n
 
             endif
+    menuconfig BSP_USING_ESP8266
+            bool "Enable ESP8266"
+            select BSP_USING_UART
+            select BSP_USING_UART1
+            default n
+            if BSP_USING_ESP8266
+
+                config BSP_USING_ESP8266_DEBUG
+                    bool "Enable debug output for ESP8266"
+                    default n
+
+            endif
 
 endmenu
 
@@ -175,19 +187,19 @@ menu "On-chip Peripheral Drivers"
                         int "Set UART1 RX buffer size"
                         range 64 65535
                         depends on BSP_USING_UART1
-                        default 256
+                        default 1024
 
                     config BSP_UART1_TX_BUFSIZE
                         int "Set UART1 TX buffer size"
                         range 0 65535
                         depends on BSP_USING_UART1
-                        default 0
+                        default 512
 
                     config BSP_UART1_DMA_PING_BUFSIZE
                         int "Set UART1 RX DMA ping-pong buffer size"
                         range 32 65535
                         depends on RT_USING_SERIAL_V2 && BSP_UART1_RX_USING_DMA
-                        default 64                        
+                        default 128                        
 
                 endif
 

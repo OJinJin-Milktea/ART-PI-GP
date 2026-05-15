@@ -451,6 +451,8 @@
 #define BSP_USING_PH_SENSOR
 #define BSP_USING_PH_SENSOR_DEBUG
 #define BSP_USING_PH_TEMP
+#define BSP_USING_ESP8266
+#define BSP_USING_ESP8266_DEBUG
 /* end of My Project Drivers */
 
 /* Onboard Peripheral Drivers */
@@ -467,6 +469,9 @@
 #define BSP_USING_ADC1
 #define BSP_USING_ADC3
 #define BSP_USING_UART
+#define BSP_USING_UART1
+#define BSP_UART1_RX_BUFSIZE 1024
+#define BSP_UART1_TX_BUFSIZE 512
 #define BSP_USING_UART4
 #define BSP_UART4_RX_BUFSIZE 256
 #define BSP_UART4_TX_BUFSIZE 0

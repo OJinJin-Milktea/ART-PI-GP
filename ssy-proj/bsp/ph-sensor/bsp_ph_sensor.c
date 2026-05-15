@@ -236,5 +236,5 @@ int ph_sensor_init(void)
 
 /* 自动初始化 (仅在 Kconfig 勾选时编译) */
 #if defined(BSP_USING_PH_SENSOR)
-//INIT_DEVICE_EXPORT(ph_sensor_init);
+INIT_DEVICE_EXPORT(ph_sensor_init);
 #endif
