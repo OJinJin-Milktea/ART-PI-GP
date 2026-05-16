@@ -11,6 +11,9 @@
 #include <rtdbg.h>
 #include <math.h>  // 依赖数学库，编译时需链接-lm
 
+/* ==================== 全局设备指针（解决多通道冲突） ==================== */
+static struct ph_temp_device *g_ph_temp_dev = RT_NULL;
+
 /* ==================== 私有数据结构定义 ==================== */
 struct ph_temp_device
 {
@@ -74,7 +77,8 @@ static rt_sensor_float_t _resistance_to_temperature(struct ph_temp_device *dev, 
 /* ==================== Sensor 框架适配层 ==================== */
 static rt_ssize_t ph_temp_fetch_data(rt_sensor_t sensor, rt_sensor_data_t buf, rt_size_t len)
 {
-    struct ph_temp_device *dev = (struct ph_temp_device *)sensor->parent.user_data;
+    /* 使用全局指针访问设备 */
+    struct ph_temp_device *dev = g_ph_temp_dev;
     rt_sensor_data_t data = buf;
     rt_sensor_float_t volt, res, temp;
 
@@ -94,7 +98,8 @@ static rt_ssize_t ph_temp_fetch_data(rt_sensor_t sensor, rt_sensor_data_t buf, r
 
 static rt_err_t ph_temp_control(rt_sensor_t sensor, int cmd, void *arg)
 {
-    struct ph_temp_device *dev = (struct ph_temp_device *)sensor->parent.user_data;
+    /* 使用全局指针访问设备 */
+    struct ph_temp_device *dev = g_ph_temp_dev;
     rt_err_t ret = RT_EOK;
 
     switch (cmd)
@@ -161,6 +166,9 @@ int ph_temp_init(void)
         return -RT_ENOMEM;
     }
 
+    /* 保存到全局指针 */
+    g_ph_temp_dev = dev;
+
     /* 2. 初始化ADC设备 */
     dev->adc_dev = (rt_adc_device_t)rt_device_find(PH_TEMP_ADC_DEV_NAME);
     if (dev->adc_dev == RT_NULL)
@@ -207,11 +215,12 @@ int ph_temp_init(void)
     dev->sensor.config.intf.arg = (void*)(rt_uint32_t)dev->adc_ch;
     dev->sensor.config.irq_pin.pin = -1;
 
-    /* 6. 注册传感器设备 */
+    /* 6. 注册传感器设备（仅传递通道号） */
     dev->sensor.ops = &_ph_temp_ops;
-    dev->sensor.parent.user_data = dev;
+    dev->sensor.parent.user_data = RT_NULL;
 
-    ret = rt_hw_sensor_register(&dev->sensor, dev->sensor.info.name, RT_DEVICE_FLAG_RDONLY, dev);
+    ret = rt_hw_sensor_register(&dev->sensor, dev->sensor.info.name, RT_DEVICE_FLAG_RDONLY, 
+                                (void *)(rt_uint32_t)dev->adc_ch);
     if (ret != RT_EOK)
     {
         LOG_E("Sensor register failed, err: %d", ret);

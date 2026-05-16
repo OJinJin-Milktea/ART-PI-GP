@@ -338,9 +338,9 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>__STDC_LIMIT_MACROS, RT_USING_LIBC, __RTTHREAD__, RT_USING_ARMLIBC, USE_HAL_DRIVER, __CLK_TCK=RT_TICK_PER_SECOND, STM32H750xx</Define>
+              <Define>__CLK_TCK=RT_TICK_PER_SECOND, USE_HAL_DRIVER, RT_USING_ARMLIBC, RT_USING_LIBC, __STDC_LIMIT_MACROS, STM32H750xx, __RTTHREAD__</Define>
               <Undefine></Undefine>
-              <IncludePath>rt-thread\components\finsh;board;ssy-proj\application;rt-thread\components\drivers\include;ssy-proj\bsp\beep;rt-thread\components\libc\posix\ipc;rt-thread\components\drivers\touch;rt-thread\include;ssy-proj;rt-thread\libcpu\arm\cortex-m7;.;libraries\HAL_Drivers\drivers\config;packages\stm32h7_hal_driver-latest\Inc\Legacy;rt-thread\components\libc\posix\io\poll;rt-thread\components\libc\posix\io\eventfd;ssy-proj\bsp;libraries\HAL_Drivers\drivers;rt-thread\components\drivers\include;rt-thread\components\drivers\include;rt-thread\components\libc\posix\io\epoll;rt-thread\components\drivers\include;ssy-proj\bsp\led-test;rt-thread\components\libc\compilers\common\extension;rt-thread\components\drivers\phy;rt-thread\components\drivers\include;rt-thread\components\drivers\smp_call;rt-thread\components\drivers\include;rt-thread\components\libc\compilers\common\extension\fcntl\octal;rt-thread\components\drivers\include;applications;ssy-proj\bsp\key;packages\CMSIS-Core-latest\Include;ssy-proj\bsp\ph-sensor;packages\stm32h7_hal_driver-latest\Inc;libraries\HAL_Drivers;rt-thread\libcpu\arm\common;board\CubeMX_Config\Core\Inc;rt-thread\components\libc\compilers\common\include;board\port;rt-thread\components\drivers\spi;rt-thread\components\drivers\include;ssy-proj\bsp\oled;ssy-proj\bsp\esp8266;ssy-proj\bsp\ds18b20;rt-thread\components\net\utest;ssy-proj\bsp\tsw30;rt-thread\components\drivers\include;packages\stm32h7_cmsis_driver-latest\Include;rt-thread\components\drivers\include</IncludePath>
+              <IncludePath>libraries\HAL_Drivers;rt-thread\components\drivers\phy;board;ssy-proj\bsp\oled;rt-thread\components\drivers\include;libraries\HAL_Drivers\drivers\config;packages\stm32h7_hal_driver-latest\Inc;rt-thread\components\libc\posix\io\epoll;rt-thread\components\drivers\spi;rt-thread\components\drivers\smp_call;rt-thread\components\libc\compilers\common\extension;ssy-proj\bsp\ph-sensor;rt-thread\components\net\utest;rt-thread\components\libc\posix\io\poll;ssy-proj\bsp;rt-thread\components\drivers\include;rt-thread\components\drivers\include;rt-thread\components\drivers\include;board\port;rt-thread\components\drivers\include;rt-thread\components\libc\posix\io\eventfd;rt-thread\libcpu\arm\cortex-m7;ssy-proj\bsp\tsw30;ssy-proj\bsp\beep;ssy-proj\bsp\key;ssy-proj\application;rt-thread\libcpu\arm\common;packages\stm32h7_hal_driver-latest\Inc\Legacy;ssy-proj;ssy-proj\bsp\esp8266;rt-thread\components\drivers\touch;ssy-proj\bsp\ds18b20;rt-thread\components\drivers\include;rt-thread\components\libc\compilers\common\include;rt-thread\components\drivers\include;ssy-proj\bsp\led-test;rt-thread\components\libc\posix\ipc;rt-thread\components\drivers\include;applications;packages\CMSIS-Core-latest\Include;rt-thread\components\drivers\include;board\CubeMX_Config\Core\Inc;libraries\HAL_Drivers\drivers;packages\stm32h7_cmsis_driver-latest\Include;rt-thread\include;rt-thread\components\libc\compilers\common\extension\fcntl\octal;rt-thread\components\finsh;.;rt-thread\components\drivers\include</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -385,9 +385,19 @@
           <GroupName>application</GroupName>
           <Files>
             <File>
+              <FileName>alarm_monitor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\application\alarm_monitor.c</FilePath>
+            </File>
+            <File>
               <FileName>data_center.c</FileName>
               <FileType>1</FileType>
               <FilePath>ssy-proj\application\data_center.c</FilePath>
+            </File>
+            <File>
+              <FileName>main_application.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\application\main_application.c</FilePath>
             </File>
             <File>
               <FileName>mqtt_publisher.c</FileName>
@@ -395,9 +405,24 @@
               <FilePath>ssy-proj\application\mqtt_publisher.c</FilePath>
             </File>
             <File>
+              <FileName>oled_display.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\application\oled_display.c</FilePath>
+            </File>
+            <File>
               <FileName>sensor_collector.c</FileName>
               <FileType>1</FileType>
               <FilePath>ssy-proj\application\sensor_collector.c</FilePath>
+            </File>
+            <File>
+              <FileName>threshold_storage.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\application\threshold_storage.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_key_handler.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\application\ui_key_handler.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -3011,6 +3036,16 @@
               <FileName>stm32h7xx_hal_sdram.c</FileName>
               <FileType>1</FileType>
               <FilePath>packages\stm32h7_hal_driver-latest\Src\stm32h7xx_hal_sdram.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32h7xx_hal_flash.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\packages\stm32h7_hal_driver-latest\Src\stm32h7xx_hal_flash.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32h7xx_hal_flash_ex.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\packages\stm32h7_hal_driver-latest\Src\stm32h7xx_hal_flash_ex.c</FilePath>
             </File>
           </Files>
         </Group>

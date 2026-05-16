@@ -8,8 +8,8 @@
 #include <drivers/adc.h>
 
 /* ==================== 硬件配置 (请根据实际接线修改) ==================== */
-#define PH_TEMP_ADC_DEV_NAME    "adc1"    /* ADC设备名称 */
-#define PH_TEMP_ADC_CHANNEL     0        /* To引脚对应的ADC通道 */
+#define PH_TEMP_ADC_DEV_NAME    "adc3"    /* ADC设备名称 */
+#define PH_TEMP_ADC_CHANNEL     1        /* To引脚对应的ADC通道 */
 
 /* 用户自定义控制命令
  * 注意：必须 > RT_SENSOR_CTRL_USER_CMD_START (0x100)

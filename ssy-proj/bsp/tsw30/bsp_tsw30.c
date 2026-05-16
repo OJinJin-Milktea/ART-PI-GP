@@ -10,11 +10,13 @@
 #endif
 #include <rtdbg.h>
 
+/* ==================== 全局设备指针（解决多通道冲突） ==================== */
+static struct tsw30_device *g_tsw30_dev = RT_NULL;
+
 /* ==================== 私有数据结构定义 ==================== */
 struct tsw30_device
 {
     struct rt_sensor_device sensor;
-    /* 【修改】从 rt_device_t 改为 rt_adc_device_t */
     rt_adc_device_t         adc_dev;  
     rt_uint8_t              adc_ch;
     
@@ -51,7 +53,8 @@ static rt_sensor_float_t _voltage_to_ntu(struct tsw30_device *dev, rt_sensor_flo
 /* ==================== Sensor 框架适配层 ==================== */
 static rt_ssize_t tsw30_sensor_fetch_data(rt_sensor_t sensor, rt_sensor_data_t buf, rt_size_t len)
 {
-    struct tsw30_device *dev = (struct tsw30_device *)sensor->parent.user_data;
+    /* 使用全局指针访问设备 */
+    struct tsw30_device *dev = g_tsw30_dev;
     rt_sensor_data_t data = buf;
     rt_sensor_float_t voltage, ntu;
 
@@ -70,7 +73,8 @@ static rt_ssize_t tsw30_sensor_fetch_data(rt_sensor_t sensor, rt_sensor_data_t b
 
 static rt_err_t tsw30_control(rt_sensor_t sensor, int cmd, void *arg)
 {
-    struct tsw30_device *dev = (struct tsw30_device *)sensor->parent.user_data;
+    /* 使用全局指针访问设备 */
+    struct tsw30_device *dev = g_tsw30_dev;
     rt_err_t ret = RT_EOK;
 
     switch (cmd)
@@ -133,8 +137,10 @@ int tsw30_init(void)
         return -RT_ENOMEM;
     }
 
+    /* 保存到全局指针 */
+    g_tsw30_dev = dev;
+
     /* 2. 查找并使能 ADC */
-    /* 【修改】将 rt_device_find 的返回值强制转换为 rt_adc_device_t */
     dev->adc_dev = (rt_adc_device_t)rt_device_find(TSW30_ADC_DEV_NAME);
     if (dev->adc_dev == RT_NULL)
     {
@@ -181,11 +187,12 @@ int tsw30_init(void)
     dev->sensor.config.intf.arg = (void*)(rt_uint32_t)dev->adc_ch;
     dev->sensor.config.irq_pin.pin = -1;
 
-    /* 6. 绑定与注册 */
+    /* 6. 绑定与注册（仅传递通道号） */
     dev->sensor.ops = &_tsw30_ops;
-    dev->sensor.parent.user_data = dev;
+    dev->sensor.parent.user_data = RT_NULL;
 
-    ret = rt_hw_sensor_register(&dev->sensor, dev->sensor.info.name, RT_DEVICE_FLAG_RDONLY, dev);
+    ret = rt_hw_sensor_register(&dev->sensor, dev->sensor.info.name, RT_DEVICE_FLAG_RDONLY, 
+                                (void *)(rt_uint32_t)dev->adc_ch);
     if (ret != RT_EOK)
     {
         LOG_E("Sensor register failed, err: %d", ret);

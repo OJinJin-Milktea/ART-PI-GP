@@ -10,6 +10,9 @@
 #endif
 #include <rtdbg.h>
 
+/* ==================== 全局设备指针（解决多通道冲突） ==================== */
+static struct ph_sensor_device *g_ph_dev = RT_NULL;
+
 /* ==================== 私有数据结构定义 ==================== */
 struct ph_sensor_device
 {
@@ -30,10 +33,10 @@ struct ph_sensor_device
 static rt_sensor_float_t _read_adc_voltage(struct ph_sensor_device *dev)
 {
     rt_uint32_t adc_raw = rt_adc_read(dev->adc_dev, dev->adc_ch);
-    /* 12位 ADC, 3.3V 参考电压 
+    /* 16位 ADC, 3.3V 参考电压 
      * 注意：如果你的ADC参考电压不是3.3V，请修改此处
      */
-    return (rt_sensor_float_t)adc_raw * 3.3f / 4095.0f;
+    return (rt_sensor_float_t)adc_raw * 3.3f / 65535.0f;
 }
 
 static rt_sensor_float_t _voltage_to_ph(struct ph_sensor_device *dev, rt_sensor_float_t volt)
@@ -72,7 +75,8 @@ static rt_sensor_float_t _voltage_to_ph(struct ph_sensor_device *dev, rt_sensor_
 /* ==================== Sensor 框架适配层 ==================== */
 static rt_ssize_t ph_sensor_fetch_data(rt_sensor_t sensor, rt_sensor_data_t buf, rt_size_t len)
 {
-    struct ph_sensor_device *dev = (struct ph_sensor_device *)sensor->parent.user_data;
+    /* 使用全局指针访问设备 */
+    struct ph_sensor_device *dev = g_ph_dev;
     rt_sensor_data_t data = buf;
     rt_sensor_float_t voltage, ph;
 
@@ -91,7 +95,8 @@ static rt_ssize_t ph_sensor_fetch_data(rt_sensor_t sensor, rt_sensor_data_t buf,
 
 static rt_err_t ph_sensor_control(rt_sensor_t sensor, int cmd, void *arg)
 {
-    struct ph_sensor_device *dev = (struct ph_sensor_device *)sensor->parent.user_data;
+    /* 使用全局指针访问设备 */
+    struct ph_sensor_device *dev = g_ph_dev;
     rt_err_t ret = RT_EOK;
 
     switch (cmd)
@@ -170,6 +175,9 @@ int ph_sensor_init(void)
         return -RT_ENOMEM;
     }
 
+    /* 保存到全局指针 */
+    g_ph_dev = dev;
+
     /* 2. 查找并使能 ADC */
     dev->adc_dev = (rt_adc_device_t)rt_device_find(PH_SENSOR_ADC_DEV_NAME);
     if (dev->adc_dev == RT_NULL)
@@ -217,11 +225,12 @@ int ph_sensor_init(void)
     dev->sensor.config.intf.arg = (void*)(rt_uint32_t)dev->adc_ch;
     dev->sensor.config.irq_pin.pin = -1;
 
-    /* 6. 绑定与注册 */
+    /* 6. 绑定与注册（仅传递通道号，避免污染ADC驱动） */
     dev->sensor.ops = &_ph_sensor_ops;
-    dev->sensor.parent.user_data = dev;
+    dev->sensor.parent.user_data = RT_NULL; /* 不再用于传递设备指针 */
 
-    ret = rt_hw_sensor_register(&dev->sensor, dev->sensor.info.name, RT_DEVICE_FLAG_RDONLY, dev);
+    ret = rt_hw_sensor_register(&dev->sensor, dev->sensor.info.name, RT_DEVICE_FLAG_RDONLY, 
+                                (void *)(rt_uint32_t)dev->adc_ch);
     if (ret != RT_EOK)
     {
         LOG_E("Sensor register failed, err: %d", ret);
