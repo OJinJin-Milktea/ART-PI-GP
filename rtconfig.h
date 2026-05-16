@@ -117,6 +117,7 @@
 #define RT_USING_HEAP
 /* end of Memory Management */
 #define RT_USING_DEVICE
+#define RT_USING_DEVICE_OPS
 #define RT_USING_CONSOLE
 #define RT_CONSOLEBUF_SIZE 128
 #define RT_CONSOLE_DEVICE_NAME "uart4"
@@ -446,6 +447,8 @@
 
 /* My Project Drivers */
 
+#define BSP_USING_DS18B20
+#define BSP_USING_DS18B20_DEBUG
 #define BSP_USING_TSW30
 #define BSP_USING_TSW30_DEBUG
 #define BSP_USING_PH_SENSOR
@@ -453,6 +456,12 @@
 #define BSP_USING_PH_TEMP
 #define BSP_USING_ESP8266
 #define BSP_USING_ESP8266_DEBUG
+#define BSP_USING_OLED
+#define BSP_USING_OLED_DEBUG
+#define BSP_USING_KEY
+#define BSP_USING_KEY_DEBUG
+#define BSP_USING_BEEP
+#define BSP_USING_BEEP_DEBUG
 /* end of My Project Drivers */
 
 /* Onboard Peripheral Drivers */
@@ -475,6 +484,13 @@
 #define BSP_USING_UART4
 #define BSP_UART4_RX_BUFSIZE 256
 #define BSP_UART4_TX_BUFSIZE 0
+#define BSP_USING_I2C
+#define BSP_USING_I2C2
+
+/* Notice: PH13 --> 125; PH15 --> 127 */
+
+#define BSP_I2C2_SCL_PIN 127
+#define BSP_I2C2_SDA_PIN 125
 #define BSP_USING_SDRAM
 /* end of On-chip Peripheral Drivers */
 

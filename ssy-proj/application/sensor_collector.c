@@ -97,5 +97,3 @@ int sensor_collector_init(void)
     }
 }
 
-/* 自动初始化 */
-// INIT_APP_EXPORT(sensor_collector_init);

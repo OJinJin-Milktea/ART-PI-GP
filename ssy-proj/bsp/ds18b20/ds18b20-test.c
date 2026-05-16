@@ -78,4 +78,4 @@ int TM_thread_init(void)
 
 /* 导出到应用层自动初始化，执行顺序：组件初始化 → 本函数 → main线程 */
 
-INIT_APP_EXPORT(TM_thread_init);
+//INIT_APP_EXPORT(TM_thread_init);

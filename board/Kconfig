@@ -11,10 +11,6 @@ menu "My Project Drivers"
             default n
             if BSP_USING_DS18B20
                 
-                config BSP_DS18B20_DATA_PIN
-                    int "DS18B20 data GPIO pin number (RTT pin number)"
-                    range 0 175
-                    default 6
 
                 config BSP_USING_DS18B20_DEBUG
                     bool "Enable debug output for DS18B20"
@@ -50,6 +46,7 @@ menu "My Project Drivers"
                     default n
 
             endif
+
     menuconfig BSP_USING_ESP8266
             bool "Enable ESP8266"
             select BSP_USING_UART
@@ -59,6 +56,43 @@ menu "My Project Drivers"
 
                 config BSP_USING_ESP8266_DEBUG
                     bool "Enable debug output for ESP8266"
+                    default n
+
+            endif
+
+    menuconfig BSP_USING_OLED
+            bool "Enable OLED"
+            select BSP_USING_I2C
+            select BSP_USING_I2C2
+            default n
+            if BSP_USING_OLED
+
+                config BSP_USING_OLED_DEBUG
+                    bool "Enable debug output for OLED"
+                    default n
+
+            endif
+
+    menuconfig BSP_USING_KEY
+            bool "Enable KEY"
+            select RT_USING_DEVICE_OPS
+            default n
+            if BSP_USING_KEY
+
+                config BSP_USING_KEY_DEBUG
+                    bool "Enable debug output for KEY"
+                    default n
+
+            endif
+
+    menuconfig BSP_USING_BEEP
+            bool "Enable BEEP"
+            
+            default n
+            if BSP_USING_BEEP
+
+                config BSP_USING_BEEP_DEBUG
+                    bool "Enable debug output for BEEP"
                     default n
 
             endif
@@ -325,7 +359,7 @@ menu "On-chip Peripheral Drivers"
                         default 23
                 endif
             menuconfig BSP_USING_I2C2
-                bool "Enable I2C2 BUS (software simulation)"
+                bool "Enable I2C2 BUS (software simulation，to oled)"
                 default n
                 if BSP_USING_I2C2
                     comment "Notice: PH13 --> 125; PH15 --> 127"
@@ -339,7 +373,7 @@ menu "On-chip Peripheral Drivers"
                         default 125
                 endif
             menuconfig BSP_USING_I2C3
-                bool "Enable I2C3 BUS (software simulation)"
+                bool "Enable I2C3 BUS (software simulation,to SGP30)"
                 default n
                 if BSP_USING_I2C3
                     comment "Notice: PH12 --> 124; PH11 --> 123"

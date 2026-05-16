@@ -338,9 +338,9 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>__CLK_TCK=RT_TICK_PER_SECOND, __RTTHREAD__, STM32H750xx, __STDC_LIMIT_MACROS, RT_USING_ARMLIBC, RT_USING_LIBC, USE_HAL_DRIVER</Define>
+              <Define>__STDC_LIMIT_MACROS, RT_USING_LIBC, __RTTHREAD__, RT_USING_ARMLIBC, USE_HAL_DRIVER, __CLK_TCK=RT_TICK_PER_SECOND, STM32H750xx</Define>
               <Undefine></Undefine>
-              <IncludePath>libraries\HAL_Drivers\drivers\config;packages\stm32h7_hal_driver-latest\Inc;rt-thread\components\drivers\include;ssy-proj\bsp\ph-sensor;rt-thread\components\libc\compilers\common\extension\fcntl\octal;rt-thread\include;rt-thread\components\libc\posix\io\epoll;rt-thread\components\drivers\include;rt-thread\components\drivers\include;rt-thread\components\drivers\phy;rt-thread\components\drivers\include;rt-thread\components\drivers\smp_call;rt-thread\components\libc\posix\io\eventfd;libraries\HAL_Drivers;rt-thread\components\libc\posix\io\poll;packages\stm32h7_hal_driver-latest\Inc\Legacy;rt-thread\components\net\utest;board;rt-thread\components\libc\posix\ipc;rt-thread\components\drivers\include;ssy-proj\bsp;rt-thread\components\drivers\include;rt-thread\components\drivers\include;rt-thread\libcpu\arm\cortex-m7;rt-thread\components\drivers\include;rt-thread\components\drivers\include;rt-thread\libcpu\arm\common;board\CubeMX_Config\Core\Inc;rt-thread\components\libc\compilers\common\extension;packages\stm32h7_cmsis_driver-latest\Include;.;packages\CMSIS-Core-latest\Include;rt-thread\components\drivers\include;rt-thread\components\finsh;ssy-proj\bsp\tsw30;ssy-proj\bsp\led-test;ssy-proj\application;rt-thread\components\libc\compilers\common\include;libraries\HAL_Drivers\drivers;rt-thread\components\drivers\touch;ssy-proj\bsp\esp8266;rt-thread\components\drivers\spi;ssy-proj;board\port;applications</IncludePath>
+              <IncludePath>rt-thread\components\finsh;board;ssy-proj\application;rt-thread\components\drivers\include;ssy-proj\bsp\beep;rt-thread\components\libc\posix\ipc;rt-thread\components\drivers\touch;rt-thread\include;ssy-proj;rt-thread\libcpu\arm\cortex-m7;.;libraries\HAL_Drivers\drivers\config;packages\stm32h7_hal_driver-latest\Inc\Legacy;rt-thread\components\libc\posix\io\poll;rt-thread\components\libc\posix\io\eventfd;ssy-proj\bsp;libraries\HAL_Drivers\drivers;rt-thread\components\drivers\include;rt-thread\components\drivers\include;rt-thread\components\libc\posix\io\epoll;rt-thread\components\drivers\include;ssy-proj\bsp\led-test;rt-thread\components\libc\compilers\common\extension;rt-thread\components\drivers\phy;rt-thread\components\drivers\include;rt-thread\components\drivers\smp_call;rt-thread\components\drivers\include;rt-thread\components\libc\compilers\common\extension\fcntl\octal;rt-thread\components\drivers\include;applications;ssy-proj\bsp\key;packages\CMSIS-Core-latest\Include;ssy-proj\bsp\ph-sensor;packages\stm32h7_hal_driver-latest\Inc;libraries\HAL_Drivers;rt-thread\libcpu\arm\common;board\CubeMX_Config\Core\Inc;rt-thread\components\libc\compilers\common\include;board\port;rt-thread\components\drivers\spi;rt-thread\components\drivers\include;ssy-proj\bsp\oled;ssy-proj\bsp\esp8266;ssy-proj\bsp\ds18b20;rt-thread\components\net\utest;ssy-proj\bsp\tsw30;rt-thread\components\drivers\include;packages\stm32h7_cmsis_driver-latest\Include;rt-thread\components\drivers\include</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -408,6 +408,36 @@
               <FileName>main.c</FileName>
               <FileType>1</FileType>
               <FilePath>applications\main.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>beep</GroupName>
+          <Files>
+            <File>
+              <FileName>bsp_beep.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\bsp\beep\bsp_beep.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_beeptest.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\bsp\beep\bsp_beeptest.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>bsp_ds18b20</GroupName>
+          <Files>
+            <File>
+              <FileName>bsp_ds18b20.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\bsp\ds18b20\bsp_ds18b20.c</FilePath>
+            </File>
+            <File>
+              <FileName>ds18b20-test.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\bsp\ds18b20\ds18b20-test.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1671,6 +1701,11 @@
               <FilePath>libraries\HAL_Drivers\drivers\drv_sdram.c</FilePath>
             </File>
             <File>
+              <FileName>drv_soft_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>libraries\HAL_Drivers\drivers\drv_soft_i2c.c</FilePath>
+            </File>
+            <File>
               <FileName>drv_spi.c</FileName>
               <FileType>1</FileType>
               <FilePath>libraries\HAL_Drivers\drivers\drv_spi.c</FilePath>
@@ -2685,6 +2720,21 @@
           </Files>
         </Group>
         <Group>
+          <GroupName>key</GroupName>
+          <Files>
+            <File>
+              <FileName>bsp_key.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\bsp\key\bsp_key.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_keytest.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\bsp\key\bsp_keytest.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
           <GroupName>led-test</GroupName>
           <Files>
             <File>
@@ -2761,6 +2811,26 @@
               <FileName>rt_vsscanf.c</FileName>
               <FileType>1</FileType>
               <FilePath>rt-thread\src\klibc\rt_vsscanf.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>oled</GroupName>
+          <Files>
+            <File>
+              <FileName>bsp_oled.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\bsp\oled\bsp_oled.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_oled_fonts.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\bsp\oled\bsp_oled_fonts.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_oled_test.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>ssy-proj\bsp\oled\bsp_oled_test.c</FilePath>
             </File>
           </Files>
         </Group>

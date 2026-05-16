@@ -6,51 +6,31 @@
 #include <drivers/sensor_v2.h>
 #include <board.h>
 
-/* 高精度微秒延时（基于SysTick，STM32通用，最大延时1ms，满足DS18B20所有时序） */
-static void ds18b20_udelay(uint32_t us)
+/* 引脚配置（使用 GET_PIN 宏） */
+#define BSP_DS18B20_DATA_PIN      GET_PIN(H, 3)
+#define DATA_PIN                  BSP_DS18B20_DATA_PIN
+
+/* DWT 初始化（使能 CYCCNT） */
+static inline void ds18b20_dwt_enable(void)
 {
-    /* 断言：防止延时超过1ms（SysTick重载周期） */
-    RT_ASSERT(us <= 1000);
-
-    uint32_t ticks = us * (SystemCoreClock / 1000000);
-    uint32_t start = SysTick->VAL;
-    uint32_t load = SysTick->LOAD;
-
-    /* 关中断，防止时序被打断 */
-    rt_base_t level = rt_hw_interrupt_disable();
-
-    while (1)
+    if (!(DWT->CTRL & DWT_CTRL_CYCCNTENA_Msk))
     {
-        uint32_t current = SysTick->VAL;
-        uint32_t elapsed;
-
-        /* 处理计数器溢出（向下计数） */
-        if (current <= start)
-        {
-            elapsed = start - current;
-        }
-        else
-        {
-            elapsed = (start + load + 1) - current;
-        }
-
-        if (elapsed >= ticks)
-        {
-            break;
-        }
+        CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+        DWT->CYCCNT = 0;
+        DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
     }
-
-    /* 恢复中断 */
-    rt_hw_interrupt_enable(level);
 }
 
-/* 正确的宏定义，用于全局替换 */
-#define DELAY(us) ds18b20_udelay(us)
+/* 微秒延时（基于 DWT CYCCNT，无需额外定时器） */
+static void ds18b20_udelay(uint32_t us)
+{
+    uint32_t start = DWT->CYCCNT;
+    uint32_t ticks = us * (SystemCoreClock / 1000000U);
+    while ((DWT->CYCCNT - start) < ticks);
+}
 
-#define DATA_PIN                 BSP_DS18B20_DATA_PIN
+#define DELAY(us)   ds18b20_udelay(us)
 
-
-/* 线程初始化函数声明 */
 int ds18b20_init(void);
 
 #endif /* __BSP_DS18B20_H__ */
