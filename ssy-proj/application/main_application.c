@@ -18,7 +18,7 @@ int main_application_init(void) {
 
     /* 启动应用线程 */
     sensor_collector_init();
-    //alarm_monitor_init();
+    alarm_monitor_init();
     mqtt_publisher_init();
     oled_display_init();
     ui_key_handler_init();

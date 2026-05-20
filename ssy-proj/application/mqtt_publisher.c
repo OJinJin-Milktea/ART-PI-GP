@@ -112,14 +112,13 @@ static void publisher_thread_entry(void *parameter)
                        ? PUBLISH_INTERVAL_ALARM_MS
                        : PUBLISH_INTERVAL_NORMAL_MS;
 
-        // rt_snprintf(payload, sizeof(payload),
-        //             "{\\\"params\\\":{\\\"turbidity\\\":%.1f,\\\"ph\\\":%.2f,\\\"temperature\\\":%.1f,"
-        //             "\\\"alarm_turb\\\":%d,\\\"alarm_ph\\\":%d,\\\"alarm_temp\\\":%d}}",
-        //             dev_data.turbidity, dev_data.ph, dev_data.temperature,
-        //             dev_data.alarm_turb, dev_data.alarm_ph, dev_data.alarm_temp);
         rt_snprintf(payload, sizeof(payload),
-                    "{\\\"params\\\":{\\\"temperature\\\":%.1f\\,\\\"turbidity\\\":%.0f\\,\\\"ph\\\":%.2f}}",
-                    dev_data.temperature,dev_data.turbidity,dev_data.ph);
+                    "{\\\"params\\\":{\\\"turbidity\\\":%.1f\\,\\\"ph\\\":%.2f\\,\\\"temperature\\\":%.1f\\,\\\"alarm_turb\\\":%d\\,\\\"alarm_ph\\\":%d\\,\\\"alarm_temp\\\":%d}}",
+                    dev_data.turbidity, dev_data.ph, dev_data.temperature,
+                    dev_data.alarm_turb, dev_data.alarm_ph, dev_data.alarm_temp);
+        // rt_snprintf(payload, sizeof(payload),
+        //             "{\\\"params\\\":{\\\"temperature\\\":%.1f\\,\\\"turbidity\\\":%.0f\\,\\\"ph\\\":%.2f}}",
+        //             dev_data.temperature,dev_data.turbidity,dev_data.ph);
 
         if (esp8266_mqtt_publish(MQTT_LINK_ID, MQTT_PUB_TOPIC, payload, 1, 0) == ESP8266_OK)
         {

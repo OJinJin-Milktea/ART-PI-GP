@@ -27,7 +27,7 @@ typedef struct {
     rt_tick_t last_sensor_update;
     rt_tick_t last_publish_time;
 
-    /* ========== 报警阈值（可持久化） ========== */
+    /* ========== 报警阈值 ========== */
     float turb_high;
     float ph_low, ph_high;
     float temp_low, temp_high;

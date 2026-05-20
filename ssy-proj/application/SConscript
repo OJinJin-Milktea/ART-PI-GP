@@ -10,7 +10,7 @@ src  = Glob('*.c')
 group = DefineGroup(
     'application',
     src,
-    depend=[''],  
+    depend=[''], # BSP_USING_APP
     CPPPATH=path
 )
 
