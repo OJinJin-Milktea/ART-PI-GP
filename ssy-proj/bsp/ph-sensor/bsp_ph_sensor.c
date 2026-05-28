@@ -17,23 +17,23 @@ static struct ph_sensor_device *g_ph_dev = RT_NULL;
 struct ph_sensor_device
 {
     struct rt_sensor_device sensor;
-    rt_adc_device_t         adc_dev;  
-    rt_uint8_t              adc_ch;
-    
+    rt_adc_device_t adc_dev;
+    rt_uint8_t adc_ch;
+
     /* 校准参数 (两点校准法) */
-    rt_sensor_float_t       volt_ph4;   /* PH4.00时的电压值(V) */
-    rt_sensor_float_t       volt_ph7;   /* PH7.00时的电压值(V) */
-    
+    rt_sensor_float_t volt_ph4; /* PH4.00时的电压值(V) */
+    rt_sensor_float_t volt_ph7; /* PH7.00时的电压值(V) */
+
     /* 温度补偿参数 */
-    rt_sensor_float_t       temperature;/* 当前环境温度(℃) */
-    rt_bool_t               temp_comp_enable; /* 温度补偿使能 */
+    rt_sensor_float_t temperature; /* 当前环境温度(℃) */
+    rt_bool_t temp_comp_enable;    /* 温度补偿使能 */
 };
 
 /* ==================== 内部辅助函数 ==================== */
 static rt_sensor_float_t _read_adc_voltage(struct ph_sensor_device *dev)
 {
     rt_uint32_t adc_raw = rt_adc_read(dev->adc_dev, dev->adc_ch);
-    /* 16位 ADC, 3.3V 参考电压 
+    /* 16位 ADC, 3.3V 参考电压
      * 注意：如果你的ADC参考电压不是3.3V，请修改此处
      */
     return (rt_sensor_float_t)adc_raw * 3.3f / 65535.0f;
@@ -42,7 +42,7 @@ static rt_sensor_float_t _read_adc_voltage(struct ph_sensor_device *dev)
 static rt_sensor_float_t _voltage_to_ph(struct ph_sensor_device *dev, rt_sensor_float_t volt)
 {
     rt_sensor_float_t ph;
-    
+
     /* 两点线性校准计算 */
     if (dev->volt_ph7 == dev->volt_ph4)
     {
@@ -60,17 +60,19 @@ static rt_sensor_float_t _voltage_to_ph(struct ph_sensor_device *dev, rt_sensor_
         rt_sensor_float_t slope = (4.0f - 7.0f) / (dev->volt_ph4 - dev->volt_ph7);
         ph = 7.0f + (volt - dev->volt_ph7) * slope;
     }
-    
+
     /* 温度补偿 (0.003PH/℃) */
     if (dev->temp_comp_enable)
     {
         ph += (dev->temperature - 25.0f) * 0.003f;
     }
-    
+
     /* 范围限制 0-14 */
-    if (ph < 0.0f) ph = 0.0f;
-    if (ph > 14.0f) ph = 14.0f;
-    
+    if (ph < 0.0f)
+        ph = 0.0f;
+    if (ph > 14.0f)
+        ph = 14.0f;
+
     return ph;
 }
 
@@ -82,14 +84,15 @@ static rt_ssize_t ph_sensor_fetch_data(rt_sensor_t sensor, rt_sensor_data_t buf,
     rt_sensor_data_t data = buf;
     rt_sensor_float_t voltage, ph;
 
-    if (buf == RT_NULL || len < 1) return -RT_ERROR;
+    if (buf == RT_NULL || len < 1)
+        return -RT_ERROR;
 
     voltage = _read_adc_voltage(dev);
     ph = _voltage_to_ph(dev, voltage);
 
     data->timestamp = rt_sensor_get_ts();
     data->type = RT_SENSOR_TYPE_NONE; /* Sensor框架暂无PH类型，使用NONE */
-    data->data.iaq = ph; /* 借用iaq字段存储PH值 */
+    data->data.iaq = ph;              /* 借用iaq字段存储PH值 */
 
     LOG_D("Volt: %.3fV | PH: %.2f | Temp: %.1f℃", voltage, ph, dev->temperature);
     return 1;
@@ -106,7 +109,7 @@ static rt_err_t ph_sensor_control(rt_sensor_t sensor, int cmd, void *arg)
     case RT_SENSOR_CTRL_GET_ID:
         *(rt_uint32_t *)arg = 0x01; /* PH传感器ID */
         break;
-        
+
     case RT_SENSOR_CTRL_SELF_TEST:
         /* 检查ADC输出是否在合理范围(0-3.3V) */
         if (_read_adc_voltage(dev) <= 3.3f && _read_adc_voltage(dev) >= 0.0f)
@@ -117,8 +120,8 @@ static rt_err_t ph_sensor_control(rt_sensor_t sensor, int cmd, void *arg)
 
     case RT_SENSOR_CTRL_SOFT_RESET:
         /* 恢复出厂默认校准参数 */
-        dev->volt_ph4 = 2.3394f; /* 25℃时PH4对应3532.5mV */
-        dev->volt_ph7 = 1.9886f;  /* 25℃时PH7对应3000mV */
+        dev->volt_ph4 = 2.0455f; /* 25℃时PH4对应3532.5mV */
+        dev->volt_ph7 = 1.6947f; /* 25℃时PH7对应3000mV */
         dev->temperature = 25.0f;
         dev->temp_comp_enable = RT_TRUE;
         LOG_I("PH sensor calibration reset to factory defaults.");
@@ -128,12 +131,12 @@ static rt_err_t ph_sensor_control(rt_sensor_t sensor, int cmd, void *arg)
         dev->volt_ph4 = _read_adc_voltage(dev);
         LOG_I("Calibrated [PH4.00]: Volt=%.3fV", dev->volt_ph4);
         break;
-        
+
     case PH_SENSOR_CTRL_CALIB_PH7:
         dev->volt_ph7 = _read_adc_voltage(dev);
         LOG_I("Calibrated [PH7.00]: Volt=%.3fV", dev->volt_ph7);
         break;
-        
+
     case PH_SENSOR_CTRL_SET_TEMP:
         if (arg != RT_NULL)
         {
@@ -145,22 +148,34 @@ static rt_err_t ph_sensor_control(rt_sensor_t sensor, int cmd, void *arg)
         dev->temp_comp_enable = RT_TRUE;
         LOG_I("Temperature compensation enabled");
         break;
-        
+
     case PH_CTRL_TEMP_COMP_DISABLE:
         dev->temp_comp_enable = RT_FALSE;
         LOG_I("Temperature compensation disabled");
         break;
-
+        
+    case PH_SENSOR_CTRL_GET_VOLTAGE:
+        if (arg != RT_NULL)
+        {
+            *(rt_sensor_float_t *)arg = _read_adc_voltage(dev);
+            ret = RT_EOK;
+        }
+        else
+        {
+            ret = -RT_ERROR;
+        }
+        break;
     default:
         ret = -RT_ENOSYS;
         break;
     }
+
     return ret;
 }
 
 static struct rt_sensor_ops _ph_sensor_ops = {
     .fetch_data = ph_sensor_fetch_data,
-    .control    = ph_sensor_control,
+    .control = ph_sensor_control,
 };
 
 /* ==================== 初始化与配置层 ==================== */
@@ -188,7 +203,7 @@ int ph_sensor_init(void)
         rt_free(dev);
         return -RT_ERROR;
     }
-    
+
     dev->adc_ch = PH_SENSOR_ADC_CHANNEL;
     ret = rt_adc_enable(dev->adc_dev, dev->adc_ch);
     if (ret != RT_EOK)
@@ -199,9 +214,9 @@ int ph_sensor_init(void)
     }
 
     /* 3. 加载默认校准参数 (25℃标准值) */
-    dev->volt_ph4 = 2.3394f;  /* PH4.00对应3532.5mV */
-    dev->volt_ph7 = 1.9886f;   /* PH7.00对应3000mV */
-    dev->temperature = 25.0f; /* 默认25℃ */
+    dev->volt_ph4 = 2.0455f;         /* PH4.00对应3532.5mV */
+    dev->volt_ph7 = 1.6947f;         /* PH7.00对应3000mV */
+    dev->temperature = 25.0f;        /* 默认25℃ */
     dev->temp_comp_enable = RT_TRUE; /* 默认开启温度补偿 */
 
     /* 4. 填充 Sensor Info */
@@ -210,7 +225,7 @@ int ph_sensor_init(void)
     dev->sensor.info.name = "ph0";
     dev->sensor.info.unit = RT_SENSOR_UNIT_NONE;
     dev->sensor.info.intf_type = 0;
-    
+
     dev->sensor.info.mode = 0;
     RT_SENSOR_MODE_SET_POWER(dev->sensor.info.mode, RT_SENSOR_MODE_POWER_MEDIUM);
     RT_SENSOR_MODE_SET_FETCH(dev->sensor.info.mode, RT_SENSOR_MODE_FETCH_POLLING);
@@ -224,14 +239,14 @@ int ph_sensor_init(void)
 
     /* 5. 填充 Sensor Config */
     dev->sensor.config.intf.dev_name = (char *)PH_SENSOR_ADC_DEV_NAME;
-    dev->sensor.config.intf.arg = (void*)(rt_uint32_t)dev->adc_ch;
+    dev->sensor.config.intf.arg = (void *)(rt_uint32_t)dev->adc_ch;
     dev->sensor.config.irq_pin.pin = -1;
 
     /* 6. 绑定与注册（仅传递通道号，避免污染ADC驱动） */
     dev->sensor.ops = &_ph_sensor_ops;
     dev->sensor.parent.user_data = RT_NULL; /* 不再用于传递设备指针 */
 
-    ret = rt_hw_sensor_register(&dev->sensor, dev->sensor.info.name, RT_DEVICE_FLAG_RDONLY, 
+    ret = rt_hw_sensor_register(&dev->sensor, dev->sensor.info.name, RT_DEVICE_FLAG_RDONLY,
                                 (void *)(rt_uint32_t)dev->adc_ch);
     if (ret != RT_EOK)
     {

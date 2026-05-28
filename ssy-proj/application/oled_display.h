@@ -14,7 +14,8 @@
 typedef enum {
     UI_STATE_NORMAL = 0,
     UI_STATE_MENU_MAIN,
-    UI_STATE_EDIT_VALUE
+    UI_STATE_EDIT_VALUE,
+    UI_STATE_CALIB_PH        // 新增
 } ui_menu_state_t;
 
 /* 界面状态结构体 */
@@ -30,6 +31,9 @@ typedef struct {
 
     /* 蜂鸣器全局静音状态（仅用于显示，实际控制走数据中心） */
     rt_bool_t       global_muted_display;
+    /*标定PH*/
+    rt_uint8_t  calib_step;      // 0:PH4, 1:PH7
+    float       calib_voltage;   // 实时电压显示
 } ui_display_state_t;
 
 ui_display_state_t* oled_get_display_state(void);

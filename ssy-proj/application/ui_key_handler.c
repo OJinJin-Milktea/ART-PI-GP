@@ -4,6 +4,7 @@
 #include "oled_display.h"
 #include <string.h>
 #include "sensor_collector.h"
+#include "bsp_ph_sensor.h"
 
 #define DBG_TAG "ui.key"
 #define DBG_LVL DBG_INFO
@@ -170,6 +171,14 @@ static void key_thread_entry(void *parameter)
                             LOG_I("DS18B20 accuracy changed to %d", next_acc);
                         }
                     }
+                    else if (disp->current_page == PAGE_PH)
+                    {
+                        // 进入PH标定
+                        disp->menu_state = UI_STATE_CALIB_PH;
+                        disp->calib_step = 0;
+                        disp->need_update = RT_TRUE;
+                        LOG_I("Enter PH calibration");
+                    }
                 }
             }
             // 长按 OK 进入菜单
@@ -249,6 +258,54 @@ static void key_thread_entry(void *parameter)
                 disp->menu_state = UI_STATE_NORMAL;
                 disp->need_update = RT_TRUE;
                 LOG_I("Edit cancelled, back to normal");
+            }
+            break;
+
+        case UI_STATE_CALIB_PH:
+            if (event.event == BSP_KEY_EVENT_PRESSED)
+            {
+                if (event.key == BSP_KEY_ESC)
+                {
+                    // 退出标定，返回正常浏览
+                    disp->menu_state = UI_STATE_NORMAL;
+                    disp->need_update = RT_TRUE;
+                    LOG_I("Exit PH calibration");
+                }
+                else if (event.key == BSP_KEY_OK)
+                {
+                    // 获取当前电压
+                    rt_device_t ph_dev = rt_device_find("ph0");
+                    rt_sensor_float_t voltage = 0;
+                    if (ph_dev)
+                    {
+                        rt_device_control(ph_dev, PH_SENSOR_CTRL_GET_VOLTAGE, &voltage);
+                    }
+                    if (disp->calib_step == 0)
+                    {
+                        // 标定PH4
+                        if (ph_dev)
+                        {
+                            rt_device_control(ph_dev, PH_SENSOR_CTRL_CALIB_PH4, RT_NULL);
+                            LOG_I("Calibrated PH4 at %.3fV", voltage);
+                        }
+                        // 进入PH7标定
+                        disp->calib_step = 1;
+                        disp->need_update = RT_TRUE;
+                    }
+                    else
+                    {
+                        // 标定PH7
+                        if (ph_dev)
+                        {
+                            rt_device_control(ph_dev, PH_SENSOR_CTRL_CALIB_PH7, RT_NULL);
+                            LOG_I("Calibrated PH7 at %.3fV", voltage);
+                        }
+                        // 完成，返回正常
+                        disp->menu_state = UI_STATE_NORMAL;
+                        disp->need_update = RT_TRUE;
+                        LOG_I("PH calibration finished");
+                    }
+                }
             }
             break;
         }

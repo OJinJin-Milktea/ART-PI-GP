@@ -3,6 +3,8 @@
 #include "bsp_oled_fonts.h"
 #include "data_center.h"
 #include "ui_key_handler.h" // 为了使用 ui_menu_state_t，但我们已经定义在头文件里，不需要
+#include "bsp_ph_sensor.h"
+#include "sensor_collector.h"
 
 #define DBG_TAG "oled.display"
 #define DBG_LVL DBG_INFO
@@ -219,7 +221,27 @@ static void draw_system_status(device_data_t *data)
     rt_snprintf(buf, sizeof(buf), "Pub: %d", data->publish_cnt);
     bsp_oled_write_string(buf, Font_6x8, OLED_WHITE);
 }
+static void draw_calib_ph(ui_display_state_t *state)
+{
+    char buf[32];
+    bsp_oled_set_cursor(0, 16);
+    if (state->calib_step == 0)
+    {
+        rt_snprintf(buf, sizeof(buf), "Calib PH4.00");
+    }
+    else
+    {
+        rt_snprintf(buf, sizeof(buf), "Calib PH7.00");
+    }
+    bsp_oled_write_string(buf, Font_7x10, OLED_WHITE);
 
+    bsp_oled_set_cursor(0, 32);
+    rt_snprintf(buf, sizeof(buf), "Volt:%.3fV", state->calib_voltage);
+    bsp_oled_write_string(buf, Font_11x18, OLED_WHITE);
+
+    bsp_oled_set_cursor(0, 52);
+    bsp_oled_write_string("OK save  ESC cancel", Font_6x8, OLED_WHITE);
+}
 static void display_thread_entry(void *parameter)
 {
     device_data_t data;
@@ -241,6 +263,16 @@ static void display_thread_entry(void *parameter)
             bsp_oled_set_cursor(8, 1);
             bsp_oled_write_string(data.mqtt_ok ? "M:OK" : "M:--", Font_6x8, OLED_WHITE);
 
+            if (display_state.menu_state == UI_STATE_CALIB_PH)
+            {
+                rt_device_t ph_dev = rt_device_find(PH_SENSOR_NAME);
+                if (ph_dev)
+                {
+                    rt_sensor_float_t voltage;
+                    rt_device_control(ph_dev, PH_SENSOR_CTRL_GET_VOLTAGE, &voltage);
+                    display_state.calib_voltage = voltage;
+                }
+            }
             // 根据状态绘制不同内容
             switch (display_state.menu_state)
             {
@@ -259,6 +291,9 @@ static void display_thread_entry(void *parameter)
                 break;
             case UI_STATE_EDIT_VALUE:
                 draw_edit(&display_state);
+                break;
+            case UI_STATE_CALIB_PH:
+                draw_calib_ph(&display_state);
                 break;
             }
 

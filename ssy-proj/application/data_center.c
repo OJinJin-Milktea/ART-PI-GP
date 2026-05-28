@@ -27,7 +27,7 @@ rt_err_t data_center_init(void)
     g_device_data.sensor_ok = RT_FALSE;
     g_device_data.wifi_ok = RT_FALSE;
     g_device_data.mqtt_ok = RT_FALSE;
-    g_device_data.turb_high = 50.0f;
+    g_device_data.turb_high = 1500.0f;
     g_device_data.ph_low = 6.5f;
     g_device_data.ph_high = 8.5f;
     g_device_data.temp_low = 0.0f;

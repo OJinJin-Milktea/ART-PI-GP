@@ -19,6 +19,7 @@
 #define PH_SENSOR_CTRL_SET_TEMP   (0x103)  /* 设置环境温度(℃)用于补偿 */
 #define PH_CTRL_TEMP_COMP_ENABLE  (0x104)  /* 使能温度补偿 */
 #define PH_CTRL_TEMP_COMP_DISABLE (0x105)  /* 禁用温度补偿 */
+#define PH_SENSOR_CTRL_GET_VOLTAGE  (0x106)  /* 获取当前ADC电压值(V) */
 /**
  * @brief 初始化PH传感器 (无需传参，参数从宏定义读取)
  */
