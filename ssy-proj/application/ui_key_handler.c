@@ -3,6 +3,7 @@
 #include "data_center.h"
 #include "oled_display.h"
 #include <string.h>
+#include "sensor_collector.h"
 
 #define DBG_TAG "ui.key"
 #define DBG_LVL DBG_INFO
@@ -138,6 +139,37 @@ static void key_thread_entry(void *parameter)
                         break;
                     }
                     disp->need_update = RT_TRUE; // 触发刷新
+                }
+                else if (event.key == BSP_KEY_OK)
+                {
+                    if (disp->current_page == PAGE_TEMPERATURE)
+                    {
+                        rt_uint8_t acc = data_center_get_ds18b20_accuracy();
+                        rt_uint8_t next_acc;
+                        switch (acc)
+                        {
+                        case RT_SENSOR_MODE_ACCURACY_HIGHEST:
+                            next_acc = RT_SENSOR_MODE_ACCURACY_HIGH;
+                            break;
+                        case RT_SENSOR_MODE_ACCURACY_HIGH:
+                            next_acc = RT_SENSOR_MODE_ACCURACY_MEDIUM;
+                            break;
+                        case RT_SENSOR_MODE_ACCURACY_MEDIUM:
+                            next_acc = RT_SENSOR_MODE_ACCURACY_LOW;
+                            break;
+                        default:
+                            next_acc = RT_SENSOR_MODE_ACCURACY_HIGHEST;
+                            break;
+                        }
+                        rt_device_t ds18b20_dev = rt_device_find(TEMP_SENSOR_NAME);
+                        if (ds18b20_dev)
+                        {
+                            rt_device_control(ds18b20_dev, RT_SENSOR_CTRL_SET_ACCURACY_MODE, &next_acc);
+                            data_center_set_ds18b20_accuracy(next_acc);
+                            disp->need_update = RT_TRUE;
+                            LOG_I("DS18B20 accuracy changed to %d", next_acc);
+                        }
+                    }
                 }
             }
             // 长按 OK 进入菜单

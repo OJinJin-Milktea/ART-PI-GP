@@ -42,7 +42,14 @@ typedef struct {
     rt_bool_t buzzer_muted_ph;     // pH报警静音
     rt_bool_t buzzer_muted_temp;   // 温度报警静音
     rt_bool_t buzzer_muted_global; // 全局静音（一键关闭所有蜂鸣器）
+
+    /* DS18B20 精度相关 */
+    rt_uint8_t ds18b20_accuracy;          // 当前实际精度
+    rt_uint8_t ds18b20_accuracy_req;      // 请求精度（0xFF 表示无请求）
+    rt_bool_t  ds18b20_accuracy_pending;  // 是否有待处理的精度更改请求
 } device_data_t;
+
+
 
 /* ========== 初始化接口 ========== */
 rt_err_t data_center_init(void);
@@ -74,6 +81,12 @@ rt_bool_t data_center_is_buzzer_active(rt_uint8_t sensor_type); // 0=turb,1=ph,2
 
 /* ========== 批量读接口 ========== */
 void data_center_get_all(device_data_t *out_data);
+
+/* DS18B20 精度接口 */
+void data_center_set_ds18b20_accuracy(rt_uint8_t accuracy);
+rt_uint8_t data_center_get_ds18b20_accuracy(void);
+void data_center_request_ds18b20_accuracy(rt_uint8_t accuracy);  // 供按键线程请求新精度
+
 
 #ifdef __cplusplus
 }

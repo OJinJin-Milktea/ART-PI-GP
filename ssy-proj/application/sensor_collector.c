@@ -13,11 +13,7 @@
 #define COLLECTOR_THREAD_TIMESLICE 10
 #define COLLECT_INTERVAL_MS 1000
 
-/* 传感器设备名称 */
-#define TURBIDITY_SENSOR_NAME "du-tsw30"
-#define PH_SENSOR_NAME "Noneph0"
-#define TEMP_SENSOR_NAME "tm-ds18b20" /* 使用DS18B20作为主温度 */
-#define PH_TEMP_SENSOR_NAME "tm-pht0" /* 用于PH温度补偿 */
+
 
 static rt_thread_t collector_tid = RT_NULL;
 static rt_sensor_t turb_sensor, ph_sensor, temp_sensor, ph_temp_sensor;
@@ -26,6 +22,7 @@ static void collector_thread_entry(void *parameter)
 {
     struct rt_sensor_data data;
     float temperature = 25.0f, ph_temp = 25.0f;
+    rt_uint8_t accuracy_req;
 
     /* 打开传感器 */
     turb_sensor = (rt_sensor_t)rt_device_find(TURBIDITY_SENSOR_NAME);
@@ -49,11 +46,18 @@ static void collector_thread_entry(void *parameter)
         rt_device_open((rt_device_t)ph_temp_sensor, RT_DEVICE_FLAG_RDONLY);
     else
         LOG_W("PH temp sensor not found (NTC)");
+    /* 同步硬件精度为数据中心初始值（上电默认最低精度） */
+    if (temp_sensor)
+    {
+        rt_uint8_t init_acc = data_center_get_ds18b20_accuracy();
+        rt_device_control((rt_device_t)temp_sensor, RT_SENSOR_CTRL_SET_ACCURACY_MODE, &init_acc);
+    }
 
     data_center_set_sensor_status((turb_sensor && ph_sensor && temp_sensor) ? RT_TRUE : RT_FALSE);
 
     while (1)
     {
+
         /* 读取浊度 */
         if (turb_sensor && turb_sensor->ops->fetch_data(turb_sensor, &data, 1) == 1)
         {
@@ -65,27 +69,37 @@ static void collector_thread_entry(void *parameter)
             data_center_set_sensor_status(RT_FALSE);
         }
 
-        /* 读取DS18B20温度 */
+        /* 读取DS18B20温度（主温度，作为pH补偿首选） */
         if (temp_sensor && temp_sensor->ops->fetch_data(temp_sensor, &data, 1) == 1)
         {
             temperature = data.data.temp;
             data_center_set_temperature(temperature);
+            ph_temp = temperature; // 首选DS18B20温度
         }
         else
         {
             LOG_E("Read DS18B20 failed");
             data_center_set_sensor_status(RT_FALSE);
+            // DS18B20失败，尝试NTC备选
+            if (ph_temp_sensor && ph_temp_sensor->ops->fetch_data(ph_temp_sensor, &data, 1) == 1)
+            {
+                ph_temp = data.data.temp;
+            }
+            else
+            {
+                ph_temp = 25.0f; // 都失败使用默认值
+            }
         }
 
-        /* 读取PH温度补偿（NTC） */
-        if (ph_temp_sensor && ph_temp_sensor->ops->fetch_data(ph_temp_sensor, &data, 1) == 1)
-        {
-            ph_temp = data.data.temp;
-        }
-        else
-        {
-            ph_temp = temperature;
-        } /* 补偿失败则使用DS18B20温度 */
+        // /* 读取PH温度补偿（NTC） 该处为原NTC优先逻辑，注释意味移除禁用这些*/
+        // if (ph_temp_sensor && ph_temp_sensor->ops->fetch_data(ph_temp_sensor, &data, 1) == 1)
+        // {
+        //     ph_temp = data.data.temp;
+        // }
+        // else
+        // {
+        //     ph_temp = temperature;
+        // }
 
         /* 设置PH传感器温度补偿值（通过Sensor控制接口） */
         if (ph_sensor)

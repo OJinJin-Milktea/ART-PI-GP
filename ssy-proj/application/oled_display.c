@@ -102,7 +102,7 @@ static void draw_detail(rt_uint8_t page, device_data_t *data, ui_display_state_t
         alarm_high = data->temp_high;
         alarm = data->alarm_temp;
         muted = data->buzzer_muted_temp || data->buzzer_muted_global;
-        rt_snprintf(buf, sizeof(buf), "TEMP %.1f C", val);
+        rt_snprintf(buf, sizeof(buf), "TEMP %.3f", val);
         break;
     default:
         return;
@@ -130,6 +130,28 @@ static void draw_detail(rt_uint8_t page, device_data_t *data, ui_display_state_t
         {
             draw_alert_icon(118, 2);
         }
+    }
+    // ★ 只在温度页面显示精度
+    if (page == PAGE_TEMPERATURE)
+    {
+        bsp_oled_set_cursor(0, 54);
+        rt_uint8_t acc = data->ds18b20_accuracy;
+        switch (acc)
+        {
+        case RT_SENSOR_MODE_ACCURACY_HIGHEST:
+            rt_snprintf(buf, sizeof(buf), "Acc:12bit(0.0625)");
+            break;
+        case RT_SENSOR_MODE_ACCURACY_HIGH:
+            rt_snprintf(buf, sizeof(buf), "Acc:11bit(0.125)");
+            break;
+        case RT_SENSOR_MODE_ACCURACY_MEDIUM:
+            rt_snprintf(buf, sizeof(buf), "Acc:10bit(0.25)");
+            break;
+        default:
+            rt_snprintf(buf, sizeof(buf), "Acc: 9bit(0.5)");
+            break;
+        }
+        bsp_oled_write_string(buf, Font_6x8, OLED_WHITE);
     }
 }
 
