@@ -1,6 +1,7 @@
 #include "alarm_monitor.h"
 #include "data_center.h"
 #include "bsp_beep.h"
+#include "oled_display.h"   // 新增，获取显示状态
 
 #define DBG_TAG "alarm.monitor"
 #define DBG_LVL DBG_INFO
@@ -16,6 +17,7 @@ static rt_device_t beep_dev = RT_NULL;
 static void monitor_thread_entry(void *parameter)
 {
     device_data_t data;
+    ui_display_state_t *disp = oled_get_display_state(); // 获取显示状态指针
 
     beep_dev = rt_device_find(BSP_BEEP_DEVICE_NAME);
     if (beep_dev)
@@ -29,6 +31,24 @@ static void monitor_thread_entry(void *parameter)
         rt_bool_t ph_alarm = (data.ph < data.ph_low || data.ph > data.ph_high);
         rt_bool_t temp_alarm = (data.temperature < data.temp_low || data.temperature > data.temp_high);
 
+        // 报警消失时自动清除对应静音标志
+        if (!turb_alarm && data.buzzer_muted_turb)
+        {
+            data_center_set_muted_turb(RT_FALSE);
+        }
+        if (!ph_alarm && data.buzzer_muted_ph)
+        {
+            data_center_set_muted_ph(RT_FALSE);
+        }
+        if (!temp_alarm && data.buzzer_muted_temp)
+        {
+            data_center_set_muted_temp(RT_FALSE);
+        }
+
+        if (disp != RT_NULL && (turb_alarm || ph_alarm || temp_alarm))
+        {
+            disp->need_update = RT_TRUE;
+        }
         data_center_set_alarm(turb_alarm, ph_alarm, temp_alarm);
 
         rt_bool_t beep_on = RT_FALSE;

@@ -18,8 +18,6 @@
 
 static rt_thread_t key_tid = RT_NULL;
 static rt_device_t key_dev = RT_NULL;
-static rt_uint32_t last_confirm_tick = 0;
-static rt_uint8_t confirm_count = 0;
 
 static void apply_thresholds(void)
 {
@@ -77,95 +75,101 @@ static void enter_edit_mode(rt_uint8_t item)
     LOG_I("Enter edit mode for item %d", item);
 }
 
-static void handle_triple_click(device_data_t *data, ui_display_state_t *disp)
+static void key_thread_entry(void *parameter)
 {
-    switch (disp->current_page)
-    {
-    case PAGE_TURBIDITY:
-        if (data->alarm_turb)
-        {
-            data_center_set_muted_turb(!data->buzzer_muted_turb);
-            LOG_I("Turbidity alarm muted: %d", !data->buzzer_muted_turb);
-        }
-        break;
-    case PAGE_PH:
-        if (data->alarm_ph)
-        {
-            data_center_set_muted_ph(!data->buzzer_muted_ph);
-            LOG_I("PH alarm muted: %d", !data->buzzer_muted_ph);
-        }
-        break;
-    case PAGE_TEMPERATURE:
-        if (data->alarm_temp)
-        {
-            data_center_set_muted_temp(!data->buzzer_muted_temp);
-            LOG_I("Temp alarm muted: %d", !data->buzzer_muted_temp);
-        }
-        break;
-    case PAGE_BUZZER_CTRL:
-        data_center_set_muted_global(!data->buzzer_muted_global);
-        LOG_I("Global buzzer muted: %d", !data->buzzer_muted_global);
-        break;
-    }
-    disp->need_update = RT_TRUE;
-}
-
-static void key_thread_entry(void *parameter) {
     struct bsp_key_event event;
     ui_display_state_t *disp = oled_get_display_state();
-    rt_tick_t now;
     device_data_t data;
 
-    while (1) {
-        if (rt_device_read(key_dev, 0, &event, sizeof(event)) != sizeof(event)) continue;
-        now = rt_tick_get();
+    while (1)
+    {
+        if (rt_device_read(key_dev, 0, &event, sizeof(event)) != sizeof(event))
+            continue;
 
-        switch (disp->menu_state) {
+        switch (disp->menu_state)
+        {
         case UI_STATE_NORMAL:
-            // 处理上下键切换页面（单击）
-            if (event.event == BSP_KEY_EVENT_PRESSED) {
-                if (event.key == BSP_KEY_UP && disp->current_page > 0) {
+            // 上下键切换页面
+            if (event.event == BSP_KEY_EVENT_PRESSED)
+            {
+                if (event.key == BSP_KEY_UP && disp->current_page > 0)
+                {
                     disp->current_page--;
                     disp->need_update = RT_TRUE;
-                } else if (event.key == BSP_KEY_DOWN && disp->current_page < PAGE_MAX-1) {
+                }
+                else if (event.key == BSP_KEY_DOWN && disp->current_page < PAGE_MAX - 1)
+                {
                     disp->current_page++;
                     disp->need_update = RT_TRUE;
                 }
+                // ESC 键：切换对应报警的静音状态
+                else if (event.key == BSP_KEY_ESC)
+                {
+                    data_center_get_all(&data); // 获取最新状态
+                    switch (disp->current_page)
+                    {
+                    case PAGE_TURBIDITY:
+                        if (data.alarm_turb)
+                        { // 仅在确实报警时可切换
+                            data_center_set_muted_turb(!data.buzzer_muted_turb);
+                            LOG_I("Turbidity mute toggled: %d", !data.buzzer_muted_turb);
+                        }
+                        break;
+                    case PAGE_PH:
+                        if (data.alarm_ph)
+                        {
+                            data_center_set_muted_ph(!data.buzzer_muted_ph);
+                            LOG_I("pH mute toggled: %d", !data.buzzer_muted_ph);
+                        }
+                        break;
+                    case PAGE_TEMPERATURE:
+                        if (data.alarm_temp)
+                        {
+                            data_center_set_muted_temp(!data.buzzer_muted_temp);
+                            LOG_I("Temp mute toggled: %d", !data.buzzer_muted_temp);
+                        }
+                        break;
+                    case PAGE_BUZZER_CTRL:
+                        // 全局静音无需报警条件
+                        data_center_set_muted_global(!data.buzzer_muted_global);
+                        LOG_I("Global mute toggled: %d", !data.buzzer_muted_global);
+                        break;
+                    default:
+                        break;
+                    }
+                    disp->need_update = RT_TRUE; // 触发刷新
+                }
             }
-            // 长按OK进入菜单
-            else if (event.event == BSP_KEY_EVENT_LONG_PRESS && event.key == BSP_KEY_OK) {
+            // 长按 OK 进入菜单
+            else if (event.event == BSP_KEY_EVENT_LONG_PRESS && event.key == BSP_KEY_OK)
+            {
                 disp->menu_state = UI_STATE_MENU_MAIN;
                 disp->menu_cursor = 0;
                 disp->need_update = RT_TRUE;
                 LOG_I("Enter main menu");
             }
-            // 三击检测（单击OK）
-            else if (event.event == BSP_KEY_EVENT_PRESSED && event.key == BSP_KEY_OK) {
-                if (now - last_confirm_tick < 600) {
-                    confirm_count++;
-                } else {
-                    confirm_count = 1;
-                }
-                last_confirm_tick = now;
-                if (confirm_count >= 3) {
-                    data_center_get_all(&data);
-                    handle_triple_click(&data, disp);
-                    confirm_count = 0;
-                }
-            }
             break;
 
         case UI_STATE_MENU_MAIN:
-            if (event.event == BSP_KEY_EVENT_PRESSED) {
-                if (event.key == BSP_KEY_UP && disp->menu_cursor > 0) {
+            // 原有菜单逻辑（上下移动、OK 进入编辑、ESC 退出）
+            if (event.event == BSP_KEY_EVENT_PRESSED)
+            {
+                if (event.key == BSP_KEY_UP && disp->menu_cursor > 0)
+                {
                     disp->menu_cursor--;
                     disp->need_update = RT_TRUE;
-                } else if (event.key == BSP_KEY_DOWN && disp->menu_cursor < MENU_COUNT-1) {
+                }
+                else if (event.key == BSP_KEY_DOWN && disp->menu_cursor < 4)
+                { // MENU_COUNT-1
                     disp->menu_cursor++;
                     disp->need_update = RT_TRUE;
-                } else if (event.key == BSP_KEY_OK) {
+                }
+                else if (event.key == BSP_KEY_OK)
+                {
                     enter_edit_mode(disp->menu_cursor);
-                } else if (event.key == BSP_KEY_ESC) {
+                }
+                else if (event.key == BSP_KEY_ESC)
+                {
                     disp->menu_state = UI_STATE_NORMAL;
                     disp->need_update = RT_TRUE;
                     LOG_I("Exit menu");
@@ -174,35 +178,42 @@ static void key_thread_entry(void *parameter) {
             break;
 
         case UI_STATE_EDIT_VALUE:
-            // 上下键调整数值（单击或连续）
+            // 原有编辑逻辑（上下改值、OK 保存、ESC 取消）
             if ((event.event == BSP_KEY_EVENT_PRESSED || event.event == BSP_KEY_EVENT_CONTINUOUS) &&
-                (event.key == BSP_KEY_UP || event.key == BSP_KEY_DOWN)) {
-                if (event.key == BSP_KEY_UP) {
+                (event.key == BSP_KEY_UP || event.key == BSP_KEY_DOWN))
+            {
+                if (event.key == BSP_KEY_UP)
                     disp->edit_value += 0.1f;
-                } else {
+                else
                     disp->edit_value -= 0.1f;
+                // 范围限制（同原代码）
+                if (disp->edit_item == MENU_TURB_HIGH && disp->edit_value < 0)
+                    disp->edit_value = 0;
+                if (disp->edit_item >= MENU_PH_LOW && disp->edit_item <= MENU_PH_HIGH)
+                {
+                    if (disp->edit_value < 0)
+                        disp->edit_value = 0;
+                    if (disp->edit_value > 14)
+                        disp->edit_value = 14;
                 }
-                // 范围限制
-                if (disp->edit_item == MENU_TURB_HIGH && disp->edit_value < 0) disp->edit_value = 0;
-                if (disp->edit_item >= MENU_PH_LOW && disp->edit_item <= MENU_PH_HIGH) {
-                    if (disp->edit_value < 0) disp->edit_value = 0;
-                    if (disp->edit_value > 14) disp->edit_value = 14;
-                }
-                if (disp->edit_item >= MENU_TEMP_LOW) {
-                    if (disp->edit_value < -10) disp->edit_value = -10;
-                    if (disp->edit_value > 50) disp->edit_value = 50;
+                if (disp->edit_item >= MENU_TEMP_LOW)
+                {
+                    if (disp->edit_value < -10)
+                        disp->edit_value = -10;
+                    if (disp->edit_value > 50)
+                        disp->edit_value = 50;
                 }
                 disp->need_update = RT_TRUE;
             }
-            // 确认保存
-            else if (event.event == BSP_KEY_EVENT_PRESSED && event.key == BSP_KEY_OK) {
+            else if (event.event == BSP_KEY_EVENT_PRESSED && event.key == BSP_KEY_OK)
+            {
                 apply_thresholds();
                 disp->menu_state = UI_STATE_MENU_MAIN;
                 disp->need_update = RT_TRUE;
                 LOG_I("Threshold saved");
             }
-            // 取消返回
-            else if (event.event == BSP_KEY_EVENT_PRESSED && event.key == BSP_KEY_ESC) {
+            else if (event.event == BSP_KEY_EVENT_PRESSED && event.key == BSP_KEY_ESC)
+            {
                 disp->menu_state = UI_STATE_NORMAL;
                 disp->need_update = RT_TRUE;
                 LOG_I("Edit cancelled, back to normal");
@@ -211,6 +222,7 @@ static void key_thread_entry(void *parameter) {
         }
     }
 }
+
 int ui_key_handler_init(void)
 {
     key_dev = rt_device_find(BSP_KEY_DEVICE_NAME);

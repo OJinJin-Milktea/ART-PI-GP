@@ -90,7 +90,7 @@ static rt_err_t tsw30_control(rt_sensor_t sensor, int cmd, void *arg)
 
     case RT_SENSOR_CTRL_SOFT_RESET:
         /* 恢复默认出厂线性假设 (3.3V=清水, 0V=浑水) */
-        dev->volt_clear = 3.3f;
+        dev->volt_clear = 2.2f;
         dev->volt_turbid = 0.0f;
         dev->ntu_clear = 0.0f;
         dev->ntu_turbid = 3000.0f;
@@ -159,7 +159,7 @@ int tsw30_init(void)
     }
 
     /* 3. 加载默认校准参数 */
-    dev->volt_clear = 3.3f;
+    dev->volt_clear = 2.2f;
     dev->volt_turbid = 0.0f;
     dev->ntu_clear = 0.0f;
     dev->ntu_turbid = 3000.0f;
