@@ -9,6 +9,7 @@
 #define DBG_TAG "ui.key"
 #define DBG_LVL DBG_INFO
 #include <rtdbg.h>
+static rt_uint8_t accuracy_arg __attribute__((aligned(16)));
 
 /* 菜单项索引 */
 #define MENU_TURB_HIGH 0
@@ -162,10 +163,12 @@ static void key_thread_entry(void *parameter)
                             next_acc = RT_SENSOR_MODE_ACCURACY_HIGHEST;
                             break;
                         }
+                        // 使用静态对齐变量传递，避免栈地址低4位非法
+                        accuracy_arg = next_acc;
                         rt_device_t ds18b20_dev = rt_device_find(TEMP_SENSOR_NAME);
                         if (ds18b20_dev)
                         {
-                            rt_device_control(ds18b20_dev, RT_SENSOR_CTRL_SET_ACCURACY_MODE, &next_acc);
+                            rt_device_control(ds18b20_dev, RT_SENSOR_CTRL_SET_ACCURACY_MODE, &accuracy_arg);
                             data_center_set_ds18b20_accuracy(next_acc);
                             disp->need_update = RT_TRUE;
                             LOG_I("DS18B20 accuracy changed to %d", next_acc);

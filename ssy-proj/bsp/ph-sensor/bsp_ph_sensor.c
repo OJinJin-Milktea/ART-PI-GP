@@ -9,7 +9,8 @@
 #define DBG_LVL DBG_ERROR
 #endif
 #include <rtdbg.h>
-
+#define VOLT_PH4 1.99f
+#define VOLT_PH7 1.64f
 /* ==================== 全局设备指针（解决多通道冲突） ==================== */
 static struct ph_sensor_device *g_ph_dev = RT_NULL;
 
@@ -120,8 +121,8 @@ static rt_err_t ph_sensor_control(rt_sensor_t sensor, int cmd, void *arg)
 
     case RT_SENSOR_CTRL_SOFT_RESET:
         /* 恢复出厂默认校准参数 */
-        dev->volt_ph4 = 2.0455f; /* 25℃时PH4对应3532.5mV */
-        dev->volt_ph7 = 1.6947f; /* 25℃时PH7对应3000mV */
+        dev->volt_ph4 = VOLT_PH4; /* 25℃时PH4对应3532.5mV */
+        dev->volt_ph7 = VOLT_PH7; /* 25℃时PH7对应3000mV */
         dev->temperature = 25.0f;
         dev->temp_comp_enable = RT_TRUE;
         LOG_I("PH sensor calibration reset to factory defaults.");
@@ -214,8 +215,8 @@ int ph_sensor_init(void)
     }
 
     /* 3. 加载默认校准参数 (25℃标准值) */
-    dev->volt_ph4 = 2.0455f;         /* PH4.00对应3532.5mV */
-    dev->volt_ph7 = 1.6947f;         /* PH7.00对应3000mV */
+    dev->volt_ph4 = VOLT_PH4;         /* PH4.00对应3532.5mV */
+    dev->volt_ph7 = VOLT_PH7;         /* PH7.00对应3000mV */
     dev->temperature = 25.0f;        /* 默认25℃ */
     dev->temp_comp_enable = RT_TRUE; /* 默认开启温度补偿 */
 

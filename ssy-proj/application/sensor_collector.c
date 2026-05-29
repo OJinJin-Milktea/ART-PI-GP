@@ -6,6 +6,7 @@
 #define DBG_TAG "sensor.collector"
 #define DBG_LVL DBG_INFO
 #include <rtdbg.h>
+static rt_uint8_t accuracy_arg __attribute__((aligned(16)));
 
 /* 线程配置 */
 #define COLLECTOR_THREAD_STACK_SIZE 1024
@@ -50,7 +51,7 @@ static void collector_thread_entry(void *parameter)
     if (temp_sensor)
     {
         rt_uint8_t init_acc = data_center_get_ds18b20_accuracy();
-        rt_device_control((rt_device_t)temp_sensor, RT_SENSOR_CTRL_SET_ACCURACY_MODE, &init_acc);
+        rt_device_control((rt_device_t)temp_sensor, RT_SENSOR_CTRL_SET_ACCURACY_MODE, &accuracy_arg);
     }
 
     data_center_set_sensor_status((turb_sensor && ph_sensor && temp_sensor) ? RT_TRUE : RT_FALSE);
